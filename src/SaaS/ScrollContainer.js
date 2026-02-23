@@ -1,3 +1,11 @@
+/**
+ * PURPOSE: Themed ScrollView wrapper with padding for menu content.
+ *
+ * STEPS:
+ * 1. ScrollView with layout padding and bottom padding for scrollable content.
+ * 2. Used by ControlPanel for the menu area.
+ */
+
 import React from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { layout } from './theme';

@@ -1,6 +1,10 @@
 /**
- * Parking Detection PoC – Stage 1
- * Container: connects useParkingEngine to ParkingMap and ControlPanel.
+ * PURPOSE: Root container – wires useParkingEngine to ParkingMap and ControlPanel.
+ *
+ * STEPS:
+ * 1. useParkingEngine – State, parkingSpot, error, lastRamatGanLog, displayState, actions.
+ * 2. ParkingMap – Receives parkingSpot, blueDotPosition, pinIsGreen, isIdle.
+ * 3. ControlPanel – Receives displayState, error, lastRamatGanLog, actions (simulate, reset).
  */
 
 import React from 'react';
@@ -15,8 +19,7 @@ export default function App() {
   const {
     parkingSpot,
     error,
-    simulatedPosition,
-    setSimulatedPosition,
+    lastRamatGanLog,
     isIdle,
     isSimulatedMode,
     blueDotPosition,
@@ -34,13 +37,11 @@ export default function App() {
           blueDotPosition={blueDotPosition}
           pinIsGreen={pinIsGreen}
           isIdle={isIdle}
-          isSimulatedMode={isSimulatedMode}
-          onLongPress={setSimulatedPosition}
-          setSimulatedPosition={setSimulatedPosition}
         />
         <ControlPanel
           displayState={displayState}
           error={error}
+          lastRamatGanLog={lastRamatGanLog}
           isIdle={isIdle}
           isSimulatedMode={isSimulatedMode}
           onSimulate={actions.simulateCarConnection}

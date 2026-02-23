@@ -1,3 +1,11 @@
+/**
+ * PURPOSE: Themed button components for primary and secondary actions.
+ *
+ * STEPS:
+ * 1. PrimaryButton – Filled primary color; for main actions (e.g. Simulate car connection).
+ * 2. SecondaryButton – Outlined; for secondary actions (e.g. Back to Idle).
+ */
+
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { colors, layout } from './theme';

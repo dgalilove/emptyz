@@ -1,3 +1,13 @@
+/**
+ * PURPOSE: Typography components – MenuLabel, Title, Label, Hint, StateText, ErrorText.
+ *
+ * STEPS:
+ * 1. MenuLabel, Title, Label – Hierarchy for card headers.
+ * 2. Hint – Muted helper text.
+ * 3. StateText – Display state with variant (default | moving | success).
+ * 4. ErrorText – Red text for errors.
+ */
+
 import React from 'react';
 import { Text as RNText, StyleSheet } from 'react-native';
 import { colors } from './theme';

@@ -1,5 +1,9 @@
 /**
- * Map display constants (used by App.js and for one-time pinpoint).
+ * PURPOSE: Map region and zoom constants.
+ *
+ * STEPS:
+ * 1. DEFAULT_REGION – Initial map center (Ramat Gan area) and zoom.
+ * 2. RADIUS_300M_DELTA_LAT/LON – Zoom deltas for ~300 m radius when fitting to parking spot.
  */
 
 export const DEFAULT_REGION = {

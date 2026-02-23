@@ -1,3 +1,11 @@
+/**
+ * PURPOSE: Design tokens – colors and layout values for the app.
+ *
+ * STEPS:
+ * 1. colors – Background, card, text, primary, success, blueDot, etc.
+ * 2. layout – mapHeight, padding, cardRadius, buttonPadding, fontMono (from Dimensions/Platform).
+ */
+
 import { Dimensions, Platform } from 'react-native';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');

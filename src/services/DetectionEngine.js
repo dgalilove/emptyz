@@ -1,6 +1,11 @@
 /**
- * Parking Detection Engine – Stage 1
- * IDLE ↔ CONNECTED. On connect: request permission, get best GPS fix, save parking spot, start RamatGanLogger (terminal).
+ * PURPOSE: Core parking detection state machine. IDLE ↔ CONNECTED.
+ *
+ * STEPS:
+ * 1. simulateCarConnection – If IDLE, transition to CONNECTED.
+ * 2. _transitionToConnected – Request permission → getBestAccuracyFix → save parkingSpot → start RamatGanLogger.
+ * 3. resetToIdle / _transitionToIdle – Stop logger, clear parkingSpot, notify.
+ * 4. getParkingSpot – Returns current spot { latitude, longitude, accuracy }.
  */
 
 import * as Location from 'expo-location';

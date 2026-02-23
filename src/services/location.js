@@ -1,5 +1,10 @@
 /**
- * GPS: distance helper, best-accuracy fix, RamatGan logger (terminal).
+ * PURPOSE: GPS services – best-accuracy fix for parking spot, RamatGan logger, live position watcher.
+ *
+ * STEPS:
+ * 1. getBestAccuracyFix – Sample up to 5 positions; return best accuracy or first ≤15 m.
+ * 2. RamatGanLogger – Log GPS every 5 s via callback; call stopRamatGanLogger to end.
+ * 3. watchDevicePosition – Subscribe to live GPS; returns subscription with remove().
  */
 
 import * as Location from 'expo-location';
@@ -78,5 +83,26 @@ export async function getBestAccuracyFix() {
     const a = loc.coords.accuracy ?? Infinity;
     const b = best.coords.accuracy ?? Infinity;
     return a < b ? loc : best;
+  });
+}
+
+/**
+ * Subscribe to live device position (e.g. while user is leaving the parking spot).
+ * Returns a Promise that resolves to a subscription with remove().
+ */
+export function watchDevicePosition(onUpdate, options = {}) {
+  const opts = {
+    accuracy: Location.Accuracy.BestForNavigation ?? Location.Accuracy.High,
+    timeInterval: options.timeInterval ?? 2000,
+    distanceInterval: options.distanceInterval ?? 0,
+    ...options,
+  };
+  return Location.watchPositionAsync(opts, (location) => {
+    if (typeof onUpdate === 'function') {
+      onUpdate({
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      });
+    }
   });
 }

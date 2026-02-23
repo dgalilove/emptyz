@@ -1,5 +1,11 @@
 /**
- * Map and markers only. Zooms to red pin when parking spot is set. Does not know why pin is green.
+ * PURPOSE: Renders the map with parking spot pin and user (blue dot) marker.
+ *
+ * STEPS:
+ * 1. On parking spot set – Zoom map to spot with ~300 m radius.
+ * 2. On idle – Reset zoom flag so next connect re-zooms.
+ * 3. Red/green pin – Parking spot marker; color from parent (occupied vs free).
+ * 4. Blue dot – User position; only shown when pinIsGreen (user left the spot).
  */
 
 import React, { useRef, useEffect } from 'react';
@@ -13,9 +19,6 @@ export const ParkingMap = React.memo(function ParkingMap({
   blueDotPosition,
   pinIsGreen,
   isIdle,
-  isSimulatedMode,
-  onLongPress,
-  setSimulatedPosition,
 }) {
   const mapRef = useRef(null);
   const hasFittedMap = useRef(false);
@@ -51,7 +54,6 @@ export const ParkingMap = React.memo(function ParkingMap({
         scrollEnabled
         zoomEnabled
         pitchEnabled={false}
-        onLongPress={isSimulatedMode ? (e) => onLongPress(e.nativeEvent.coordinate) : undefined}
       >
         {!isIdle && hasParking && (
           <Marker
@@ -60,13 +62,11 @@ export const ParkingMap = React.memo(function ParkingMap({
             pinColor={pinIsGreen ? colors.success : colors.primary}
           />
         )}
-        {!isIdle && blueDotPosition && (
+        {!isIdle && blueDotPosition && pinIsGreen && (
           <Marker
             coordinate={{ latitude: blueDotPosition.latitude, longitude: blueDotPosition.longitude }}
-            title="You (long-press map to move)"
+            title="You"
             pinColor={colors.blueDot}
-            draggable
-            onDragEnd={(e) => setSimulatedPosition(e.nativeEvent.coordinate)}
           />
         )}
       </MapView>

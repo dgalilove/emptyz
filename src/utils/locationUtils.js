@@ -1,9 +1,15 @@
 /**
- * Location math: distance (Haversine), coordinate offsets, display state and pin status.
+ * PURPOSE: Location math and display logic for parking detection.
+ *
+ * STEPS:
+ * 1. distanceMeters – Haversine formula to compute distance between two lat/lon points.
+ * 2. blueDotDisplayPosition – Returns blue dot coords (no offset; we hide blue dot when at spot).
+ * 3. getDistanceFromSpot – Distance from parking spot to user (blue dot).
+ * 4. getPinIsGreen – True when user is >5 m from spot (free parking).
+ * 5. getDisplayState – Maps engine state + distance to UI label: Idle | Parking | Moving | Parking open.
  */
 
 export const RADIUS_PIN_GREEN_METERS = 5;
-export const BLUE_DOT_OFFSET_DEG = 0.000045; // ~5m so both pins visible when stacked
 
 export function distanceMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -18,18 +24,9 @@ export function distanceMeters(lat1, lon1, lat2, lon2) {
   return R * c;
 }
 
-/** If blue dot is same as parking spot, offset slightly for display so both pins are visible. */
-export function blueDotDisplayPosition(blueDotRaw, parkingSpot) {
-  if (!blueDotRaw) return null;
-  if (!parkingSpot) return blueDotRaw;
-  const same =
-    Math.abs(blueDotRaw.latitude - parkingSpot.latitude) < 1e-6 &&
-    Math.abs(blueDotRaw.longitude - parkingSpot.longitude) < 1e-6;
-  if (!same) return blueDotRaw;
-  return {
-    latitude: blueDotRaw.latitude + BLUE_DOT_OFFSET_DEG,
-    longitude: blueDotRaw.longitude,
-  };
+/** Blue dot position (we hide it when at the spot, so no offset needed). */
+export function blueDotDisplayPosition(blueDotRaw) {
+  return blueDotRaw || null;
 }
 
 export function getDistanceFromSpot(parkingSpot, blueDotRaw) {

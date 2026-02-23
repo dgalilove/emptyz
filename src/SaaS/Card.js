@@ -1,3 +1,11 @@
+/**
+ * PURPOSE: Card container with optional error styling (red left border).
+ *
+ * STEPS:
+ * 1. Renders children in a styled View.
+ * 2. error prop – Adds red left border for error state.
+ */
+
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { colors, layout } from './theme';

@@ -1,9 +1,17 @@
 /**
- * Parking engine state and actions. Decoupled from UI so logic can be tested without rendering.
+ * PURPOSE: Connects DetectionEngine to React state; provides live GPS blue dot and derived UI state.
+ *
+ * STEPS:
+ * 1. Create DetectionEngine; wire onStateChange, onError, onRamatGanLog.
+ * 2. Poll getParkingSpot every 1 s.
+ * 3. When CONNECTED – Start watchDevicePosition; when IDLE – Stop and clear.
+ * 4. Derive pinIsGreen, displayState, blueDotPosition from engine + locationUtils.
+ * 5. Expose state, parkingSpot, error, lastRamatGanLog, actions (simulateCarConnection, pauseToIdle).
  */
 
 import { useState, useEffect, useRef } from 'react';
 import { DetectionEngine, STATES } from '../services/DetectionEngine';
+import { watchDevicePosition } from '../services/location';
 import {
   blueDotDisplayPosition,
   getPinIsGreen,
@@ -14,7 +22,8 @@ export function useParkingEngine() {
   const [state, setState] = useState(STATES.IDLE);
   const [parkingSpot, setParkingSpot] = useState(null);
   const [error, setError] = useState(null);
-  const [simulatedPosition, setSimulatedPosition] = useState(null);
+  const [currentDevicePosition, setCurrentDevicePosition] = useState(null);
+  const [lastRamatGanLog, setLastRamatGanLog] = useState(null);
   const engineRef = useRef(null);
 
   useEffect(() => {
@@ -22,6 +31,7 @@ export function useParkingEngine() {
       onStateChange: (s) => setState(s),
       onError: (e) => setError(e?.message ?? String(e)),
       onRamatGanLog: (entry) => {
+        setLastRamatGanLog(entry);
         if (__DEV__) console.log('[RamatGanLogger]', JSON.stringify(entry));
       },
     });
@@ -42,13 +52,36 @@ export function useParkingEngine() {
   }, []);
 
   useEffect(() => {
-    if (state === STATES.IDLE) setSimulatedPosition(null);
+    if (state === STATES.IDLE) setLastRamatGanLog(null);
+  }, [state]);
+
+  useEffect(() => {
+    if (state !== STATES.CONNECTED) {
+      setCurrentDevicePosition(null);
+      return;
+    }
+    let subscription = null;
+    let cancelled = false;
+    watchDevicePosition((coords) => {
+      if (!cancelled) setCurrentDevicePosition(coords);
+    }).then((sub) => {
+      if (cancelled) {
+        sub.remove();
+        return;
+      }
+      subscription = sub;
+    });
+    return () => {
+      cancelled = true;
+      if (subscription) subscription.remove();
+      setCurrentDevicePosition(null);
+    };
   }, [state]);
 
   const hasParking = parkingSpot?.latitude != null && parkingSpot?.longitude != null;
   const isSimulatedMode = state === STATES.CONNECTED;
-  const blueDotPositionRaw = isSimulatedMode && simulatedPosition ? simulatedPosition : null;
-  const blueDotPosition = blueDotDisplayPosition(blueDotPositionRaw, parkingSpot);
+  const blueDotPositionRaw = isSimulatedMode ? currentDevicePosition : null;
+  const blueDotPosition = blueDotDisplayPosition(blueDotPositionRaw);
   const pinIsGreen = getPinIsGreen(parkingSpot, blueDotPositionRaw);
   const displayState = getDisplayState(state, hasParking, blueDotPositionRaw, pinIsGreen);
   const isIdle = state === STATES.IDLE;
@@ -57,8 +90,7 @@ export function useParkingEngine() {
     state,
     parkingSpot,
     error,
-    simulatedPosition,
-    setSimulatedPosition,
+    lastRamatGanLog,
     isIdle,
     isSimulatedMode,
     blueDotPositionRaw,
@@ -67,10 +99,7 @@ export function useParkingEngine() {
     displayState,
     actions: {
       simulateCarConnection: () => engineRef.current?.simulateCarConnection(),
-      pauseToIdle: () => {
-        engineRef.current?.resetToIdle();
-        setSimulatedPosition(null);
-      },
+      pauseToIdle: () => engineRef.current?.resetToIdle(),
     },
   };
 }
